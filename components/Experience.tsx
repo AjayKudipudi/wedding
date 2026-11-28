@@ -8,9 +8,10 @@ import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { SplitText } from "gsap/SplitText";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import type { Wedding } from "@/content/wedding";
-import { Diya, FeatherFlute, GoldDefs, Kolam, Mandala } from "./Art";
+import { Diya, EmblemFeather, FeatherFlute, GoldDefs, Kolam, Mandala } from "./Art";
 import Scene, { type SceneState } from "./Scene";
 import Countdown from "./Countdown";
+import Gallery from "./Gallery";
 import Rsvp from "./Rsvp";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, DrawSVGPlugin, SplitText, ScrollToPlugin);
@@ -35,7 +36,10 @@ function calendarUrl(w: Wedding) {
   return `https://calendar.google.com/calendar/render?${q}`;
 }
 
-export default function Experience({ w }: { w: Wedding }) {
+export default function Experience({ w, photos }: { w: Wedding; photos: string[] }) {
+  // Until photographs are added, the gallery shows empty frames on the developer's machine only.
+  const frames: (string | null)[] =
+    photos.length || process.env.NODE_ENV !== "development" ? photos : Array.from({ length: 5 }, () => null);
   const root = useRef<HTMLElement>(null);
   const sim = useRef<SceneState>({ lit: -1, intro: 0, progress: 0, petals: 0 });
   const [phase, setPhase] = useState<Phase>("dark");
@@ -89,6 +93,25 @@ export default function Experience({ w }: { w: Wedding }) {
           );
         });
 
+        // Krishna's feather, let go from above: it swings in a narrowing spiral, turning
+        // as it falls, and comes to rest across the flute as the invitation arrives.
+        const settle = gsap.parseEase("power2.out");
+        const fall = { q: 0 };
+        const feather = el.querySelector<SVGGElement>(".emblem-fall g")!;
+        const layFeather = () => {
+          const e = 1 - settle(fall.q);
+          const x = 70 * e * Math.sin(e * Math.PI * 2.5);
+          feather.setAttribute("transform", `translate(${x.toFixed(2)} ${(-250 * e).toFixed(2)}) rotate(${(e * 400).toFixed(2)} 125 66)`);
+          feather.setAttribute("opacity", Math.min(1, fall.q * 5).toFixed(3));
+        };
+        layFeather();
+        gsap.to(fall, {
+          q: 1,
+          ease: "none",
+          onUpdate: layFeather,
+          scrollTrigger: { trigger: ".emblem-wrap", start: "top 96%", end: "top 38%", scrub: 0.9 },
+        });
+
         gsap.fromTo(
           ".thread-fill",
           { scaleY: 0 },
@@ -103,22 +126,32 @@ export default function Experience({ w }: { w: Wedding }) {
           });
         });
 
+        if (el.querySelector(".frame")) {
+          gsap.from(".frame", {
+            opacity: 0,
+            y: 46,
+            duration: 1.2,
+            stagger: 0.14,
+            ease: "power3.out",
+            scrollTrigger: { trigger: ".gallery-track", start: "top 84%", once: true },
+          });
+        }
+
         gsap
           .timeline({ scrollTrigger: { trigger: ".muhurtham", start: "top 85%", end: "center 45%", scrub: 0.8 } })
           .fromTo(".mandala path, .mandala circle", { drawSVG: "0%" }, { drawSVG: "100%", ease: "none", stagger: 0.01 }, 0)
           .fromTo(".mandala", { rotation: -40 }, { rotation: 0, ease: "none" }, 0);
 
-        return () => el.classList.remove("motion");
+        return () => {
+          el.classList.remove("motion");
+          feather.removeAttribute("transform");
+          feather.removeAttribute("opacity");
+        };
       });
       document.fonts?.ready.then(() => ScrollTrigger.refresh());
     },
     { scope: root },
   );
-
-  const light = () => {
-    if (phase !== "dark") return;
-    contextSafe(ignite)();
-  };
 
   const ignite = () => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -154,6 +187,32 @@ export default function Experience({ w }: { w: Wedding }) {
     );
   };
 
+  const light = () => {
+    if (phase !== "dark") return;
+    contextSafe(ignite)();
+  };
+
+  // Nobody should be left looking at a dark screen: if the guest hasn't tapped a few
+  // seconds after the page is in front of them, the lamps light on their own.
+  const lightRef = useRef(light);
+  useEffect(() => {
+    lightRef.current = light;
+  });
+  useEffect(() => {
+    if (phase !== "dark") return;
+    let id = 0;
+    const arm = () => {
+      window.clearTimeout(id);
+      if (!document.hidden) id = window.setTimeout(() => lightRef.current(), 4500);
+    };
+    arm();
+    document.addEventListener("visibilitychange", arm);
+    return () => {
+      window.clearTimeout(id);
+      document.removeEventListener("visibilitychange", arm);
+    };
+  }, [phase]);
+
   return (
     <main ref={root} data-phase={phase}>
       <GoldDefs />
@@ -176,7 +235,6 @@ export default function Experience({ w }: { w: Wedding }) {
                   "The lamps are waiting for you."
                 )}
               </p>
-              <p className="veil-copy veil-hint">Touch anywhere to light them</p>
             </div>
           )}
 
@@ -200,16 +258,26 @@ export default function Experience({ w }: { w: Wedding }) {
           </div>
 
           {phase === "dark" && (
-            <button type="button" className="light-btn" onClick={light} aria-label="Light the lamps to open the invitation" />
+            <button type="button" className="light-btn" onClick={light}>
+              <span className="light-cta">Touch to light the lamps</span>
+            </button>
           )}
-          <p className="hero-fade scroll-cue">Scroll to walk in</p>
+          <p className="hero-fade scroll-cue">
+            Scroll down
+            <svg viewBox="0 0 20 12" aria-hidden="true" focusable="false">
+              <path d="M2 2 L10 10 L18 2" />
+            </svg>
+          </p>
           <div className="hero-light" aria-hidden="true" />
         </div>
       </section>
 
       <section className="invite">
         <div className="invite-inner">
-          <FeatherFlute />
+          <div className="emblem-wrap">
+            <FeatherFlute />
+            <EmblemFeather />
+          </div>
           <p className="te-title" lang="te">
             ఆహ్వానం
           </p>
@@ -261,6 +329,20 @@ export default function Experience({ w }: { w: Wedding }) {
           </ol>
         </div>
       </section>
+
+      {frames.length > 0 && (
+        <section className="gallery">
+          <header className="section-head">
+            <p className="te-title" lang="te">
+              నిశ్చితార్థం
+            </p>
+            <h2 className="reveal">Our engagement</h2>
+            <p className="section-sub">The day the two families said yes.</p>
+          </header>
+          <Gallery photos={frames} />
+          <Kolam />
+        </section>
+      )}
 
       <section className="muhurtham">
         <Mandala />

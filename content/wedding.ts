@@ -8,10 +8,9 @@ export const wedding = {
   // Shown in Telugu at the very top, the way a printed card opens.
   invocation: "శ్రీరస్తు  శుభమస్తు  అవిఘ్నమస్తు",
 
-  // The wedding day. The time below is a stand-in (midnight) until the muhurtham is fixed:
-  // replace 00:00 with the real time, e.g. "2026-12-10T09:42:00+05:30".
-  muhurtham: "2026-12-10T00:00:00+05:30",
-  muhurthamTime: "", // e.g. "9:42 am" — shown once you fill it in
+  // The wedding moment, in Indian time. The countdown runs to this.
+  muhurtham: "2026-12-10T20:34:00+05:30",
+  muhurthamTime: "8:34 pm",
   dateLine: "Thursday, the 10th of December 2026",
   city: "Veeravasaram, Andhra Pradesh",
 
@@ -33,7 +32,7 @@ export const wedding = {
       te: "సంగీత్",
       name: "Sangeet",
       when: "Tuesday 8 December",
-      time: "",
+      time: "7:00\u00a0pm",
       where: "",
       note: "An evening of music and dancing from both families.",
     },
@@ -41,15 +40,23 @@ export const wedding = {
       te: "పసుపు",
       name: "Haldi",
       when: "Wednesday 9 December",
-      time: "",
+      time: "6:00\u00a0am",
       where: "",
       note: "Turmeric, marigolds and a lot of laughing. Wear yellow you don't mind staining.",
+    },
+    {
+      te: "పెళ్లికూతురు · పెళ్లికొడుకు",
+      name: "Adorning the Bride & Groom",
+      when: "Thursday 10 December",
+      time: "4:30\u00a0am",
+      where: "",
+      note: "Before dawn, the bride and the groom are blessed and made ready for the wedding.",
     },
     {
       te: "వివాహం",
       name: "The wedding",
       when: "Thursday 10 December",
-      time: "",
+      time: "8:34\u00a0pm",
       where: "Tulasi Convention, Veeravasaram",
       note: "The muhurtham, and your blessings.",
     },
@@ -64,7 +71,7 @@ export const wedding = {
 
   // Where RSVPs are saved: the web-app URL of the Google Sheet script (see RSVP-SHEET.md).
   // While this is empty, the form falls back to opening WhatsApp instead.
-  rsvpSheetUrl: "",
+  rsvpSheetUrl: "https://script.google.com/macros/s/AKfycbyzke8rq2O0tXsZKB5DLxIHPnRoQaM0gOOYPrIHa27RTtr_KBmmmxA-mSxEtPjSbrHiCg/exec",
 
   // SAMPLE — WhatsApp number used only as the fallback: country code + number, digits only.
   rsvpWhatsApp: "910000000000",

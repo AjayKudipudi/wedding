@@ -571,6 +571,41 @@ export default function Scene({ state }: { state: React.RefObject<SceneState> })
       2,
     );
 
+    // Before anything is lit, rings of light spread across the water from the first lamp,
+    // the way ripples leave a lamp that has just been set afloat. This is the cue to touch it.
+    const beacon = keep(
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime, uOn: { value: 1 } },
+        vertexShader: /* glsl */ `
+          varying vec2 vC;
+          void main() {
+            vC = position.xz;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }`,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform float uOn;
+          varying vec2 vC;
+          void main() {
+            float r = length(vC);
+            float glow = 0.0;
+            for (int k = 0; k < 3; k++) {
+              float p = fract(uTime * 0.3 + float(k) / 3.0);
+              float ring = smoothstep(0.035 + p * 0.03, 0.0, abs(r - (0.12 + p * 0.86)));
+              glow += ring * pow(1.0 - p, 1.6) * smoothstep(0.0, 0.12, p);
+            }
+            glow += exp(-r * r * 30.0) * 0.5;
+            gl_FragColor = vec4(vec3(1.0, 0.74, 0.36) * glow * 0.95 * uOn, 1.0);
+          }`,
+      }),
+    );
+    const beaconMesh = add(keep(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2)), beacon, 2);
+    beaconMesh.position.set(0, 0.02, rangoliZ);
+    beaconMesh.scale.setScalar(4.6);
+
     // Terracotta lamps: a hollow bowl with a pinched spout, oil inside, a wick at the lip.
     const profile = [
       [0, 0], [0.09, 0], [0.15, 0.035], [0.2, 0.09], [0.215, 0.135], [0.205, 0.152], [0.188, 0.14], [0.172, 0.112], [0, 0.112],
@@ -1141,6 +1176,7 @@ export default function Scene({ state }: { state: React.RefObject<SceneState> })
       uTime.value = calm ? 0 : t;
       uLit.value = s.lit;
       flames.uniforms.uHint.value = s.lit < 0 ? 0.55 + 0.45 * Math.sin(t * 2.4) : 0;
+      beacon.uniforms.uOn.value = s.lit < 0 ? 1 : Math.max(0, 1 - s.lit * 1.6);
       petals.uniforms.uPetals.value = s.petals;
 
       for (const f of finials) {

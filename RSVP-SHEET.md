@@ -22,13 +22,13 @@ function doPost(e) {
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
     if (sheet.getLastRow() === 0) {
-      sheet.appendRow(["Received", "Name", "Phone", "Coming", "Guests", "Arriving", "Ceremonies", "Invited as"]);
+      sheet.appendRow(["Received", "Name", "Phone", "Guests", "Arriving on", "Around", "Arriving at", "Ceremonies", "Invited as"]);
       sheet.setFrozenRows(1);
     }
     const r = JSON.parse(e.postData.contents);
     // Text that starts like a formula is stored as plain text, never run.
     const safe = (v) => (typeof v === "string" && /^[=+\-@]/.test(v) ? "'" + v : v);
-    const row = [new Date(), r.name, r.phone, r.coming, r.guests, r.arriving, r.ceremonies, r.invitedAs].map(safe);
+    const row = [new Date(), r.name, r.phone, r.guests, r.arriving, r.arrivalTime, r.arrivalPlace, r.ceremonies, r.invitedAs].map(safe);
     sheet.getRange(sheet.getLastRow() + 1, 1, 1, row.length).setValues([row]);
     return ContentService.createTextOutput("ok");
   } finally {

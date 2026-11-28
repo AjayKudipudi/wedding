@@ -147,20 +147,14 @@ h2 {
   display: block;
 }
 
-.veil-hint {
-  bottom: 3svh;
-  font-size: 0.95rem;
-  color: rgba(243, 223, 162, 0.8);
-  text-shadow: 0 1px 12px #0a0412;
-  animation: breathe 2.6s ease-in-out infinite;
-}
 
 @keyframes breathe {
   50% {
-    opacity: 0.4;
+    opacity: 0.55;
   }
 }
 
+/* The whole screen lights the lamps; the gold label says so. */
 .light-btn {
   position: absolute;
   inset: 0;
@@ -168,12 +162,50 @@ h2 {
   appearance: none;
   border: 0;
   background: none;
+  font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .light-btn:focus-visible {
-  outline-offset: -8px;
+  outline: none;
+}
+
+/* The instruction is set like a line of the invitation, not like a control:
+   the same italic as the greeting, between two fine gold rules. */
+.light-cta {
+  position: absolute;
+  left: 50%;
+  bottom: max(5.5svh, calc(env(safe-area-inset-bottom) + 1.25rem));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  white-space: nowrap;
+  font-family: var(--font-display), serif;
+  font-style: italic;
+  font-size: 1.3rem;
+  letter-spacing: 0.01em;
+  color: var(--gold-3);
+  text-shadow: 0 1px 10px #0a0412, 0 0 22px #0a0412;
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.light-cta::before,
+.light-cta::after {
+  content: "";
+  width: clamp(1.4rem, 8vw, 3rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-2));
+}
+
+.light-cta::after {
+  background: linear-gradient(270deg, transparent, var(--gold-2));
+}
+
+.light-btn:focus-visible .light-cta {
+  outline: 2px solid var(--gold-3);
+  outline-offset: 8px;
 }
 
 .hero-copy {
@@ -255,17 +287,39 @@ h2 {
 
 .scroll-cue {
   position: absolute;
-  bottom: 2.4svh;
+  bottom: max(2.4svh, calc(env(safe-area-inset-bottom) + 0.5rem));
   inset-inline: 0;
-  text-align: center;
-  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
   width: max-content;
   margin-inline: auto;
-  padding: 0.35rem 1.1rem;
-  border-radius: 999px;
-  background: rgba(10, 4, 18, 0.62);
+  padding: 0.4rem 1.2rem 0.5rem;
+  border-radius: 1.2rem;
+  background: radial-gradient(closest-side, rgba(14, 6, 20, 0.78), rgba(14, 6, 20, 0.5) 70%, transparent);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
   color: var(--gold-3);
   pointer-events: none;
+}
+
+.scroll-cue svg {
+  width: 1.15rem;
+  height: auto;
+  fill: none;
+  stroke: var(--gold-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 6px #0a0412);
+  animation: nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(0.35rem);
+  }
 }
 
 .hero-light {
@@ -322,7 +376,8 @@ h2 {
 /* ───────── The invitation, on paper ───────── */
 
 .invite,
-.venue {
+.venue,
+.gallery {
   background: radial-gradient(90% 60% at 50% 0%, #fbf4e3 0%, var(--paper) 60%, #ecdfc2 100%);
   color: var(--wine);
   text-align: center;
@@ -330,12 +385,15 @@ h2 {
 }
 
 .invite,
-.venue {
+.venue,
+.gallery {
   position: relative;
 }
 
 .venue::before,
-.venue::after {
+.venue::after,
+.gallery::before,
+.gallery::after {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -343,12 +401,14 @@ h2 {
   background: radial-gradient(circle at 50% 100%, var(--paper) 18px, transparent 19px) 50% 0 / 38px 20px repeat-x;
 }
 
-.venue::before {
+.venue::before,
+.gallery::before {
   top: -19px;
   background-image: radial-gradient(circle at 50% 100%, #f8f0de 18px, transparent 19px);
 }
 
-.venue::after {
+.venue::after,
+.gallery::after {
   bottom: -19px;
   background-image: radial-gradient(circle at 50% 0%, #ecdfc2 18px, transparent 19px);
   z-index: 1;
@@ -365,7 +425,8 @@ h2 {
 }
 
 .invite .te-title,
-.venue .te-title {
+.venue .te-title,
+.gallery .te-title {
   color: var(--gold-ink);
 }
 
@@ -641,7 +702,8 @@ h2 {
 
 /* ───────── Venue ───────── */
 
-.venue h2 {
+.venue h2,
+.gallery h2 {
   color: #5a0f1c;
 }
 
@@ -840,12 +902,14 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   .flame-flicker,
   .mandala-ring,
-  .veil-hint {
+  .light-cta,
+  .scroll-cue svg {
     animation: none;
   }
 }
 
-.field input[type="date"] {
+.field input[type="date"],
+.field input[type="time"] {
   color-scheme: dark;
   min-width: 12rem;
   width: auto;
@@ -889,4 +953,200 @@ h2 {
   text-decoration: underline;
   text-underline-offset: 0.25em;
   cursor: pointer;
+}
+
+/* The emblem: the flute, and the feather that falls onto it */
+
+.emblem-wrap {
+  position: relative;
+  width: min(62%, 14rem);
+  margin: 0 auto 1.4rem;
+}
+.emblem-wrap .emblem {
+  width: 100%;
+  margin: 0;
+}
+.emblem-fall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--gold-ink);
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ───────── The engagement photographs ───────── */
+
+.gallery {
+  padding-inline: 0;
+  overflow-x: clip;
+}
+.gallery .section-head {
+  padding-inline: 1.5rem;
+  margin-bottom: clamp(2rem, 6vw, 3rem);
+}
+.gallery .section-sub {
+  color: #6b4a3a;
+}
+.gallery .kolam {
+  width: min(calc(100% - 3rem), 21rem);
+}
+
+.gallery-track {
+  --frame: min(68vw, 19rem);
+  display: flex;
+  gap: clamp(0.9rem, 4vw, 1.75rem);
+  margin: 0;
+  padding: 0.5rem calc(50% - var(--frame) / 2) 1rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.gallery-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* An arched niche: a gold hairline, a breath of paper, then the photograph. */
+.frame {
+  flex: none;
+  width: var(--frame);
+  aspect-ratio: 2 / 3;
+  padding: 7px;
+  border: 1px solid var(--gold-1);
+  border-radius: 50% 50% 5px 5px / 21% 21% 5px 5px;
+  scroll-snap-align: center;
+  box-shadow: 0 18px 34px -22px rgba(58, 9, 20, 0.55);
+}
+.frame-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50% 50% 2px 2px / 20.6% 20.6% 2px 2px;
+  overflow: hidden;
+  background: #e6d6b4;
+  cursor: zoom-in;
+  filter: saturate(0.9) brightness(0.96);
+  opacity: 0.72;
+  transition: opacity 0.6s ease, filter 0.6s ease;
+}
+.frame.is-current .frame-photo {
+  filter: none;
+  opacity: 1;
+}
+.frame-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.frame-empty {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display), serif;
+  font-style: italic;
+  color: var(--gold-ink);
+  cursor: default;
+}
+
+.gallery-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  margin-top: 0.6rem;
+  font-family: var(--font-display), serif;
+  font-size: 1.2rem;
+  color: #5a0f1c;
+}
+.gallery-nav span {
+  font-style: italic;
+  font-size: 0.9em;
+  color: var(--gold-ink);
+}
+.gallery-nav button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--gold-1);
+  border-radius: 50%;
+  background: none;
+  color: var(--gold-ink);
+  cursor: pointer;
+  transition: opacity 0.3s ease, background-color 0.25s ease;
+}
+.gallery-nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.gallery-nav svg {
+  width: 0.55rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  .gallery-nav button:not(:disabled):hover {
+    background: rgba(165, 126, 40, 0.14);
+  }
+}
+
+.gallery-viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem 1rem 4.5rem;
+  border: 0;
+  background: rgba(18, 8, 24, 0.96);
+  cursor: zoom-out;
+}
+.gallery-viewer::backdrop {
+  background: var(--night);
+}
+.gallery-viewer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gallery-viewer button {
+  position: absolute;
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 2.75rem;
+  padding: 0.3rem 1.5rem;
+  border: 1px solid rgba(214, 169, 67, 0.6);
+  border-radius: 999px;
+  background: none;
+  color: var(--gold-3);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Arrival date and time, side by side */
+.field-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.25rem;
+  align-items: end;
+}
+.field-row .field {
+  min-width: 0;
+}
+.field-row .field input[type="date"],
+.field-row .field input[type="time"] {
+  min-width: 0;
+  width: 100%;
 }
