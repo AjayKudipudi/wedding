@@ -42,7 +42,7 @@ export const wedding = {
       when: "Wednesday 9 December",
       time: "6:00\u00a0am",
       where: "",
-      note: "Turmeric, marigolds and a lot of laughing. Wear yellow you don't mind staining.",
+      note: "Turmeric, marigolds and a lot of laughing. The theme is baby pink, so please come dressed in it.",
     },
     {
       te: "పెళ్లికూతురు · పెళ్లికొడుకు",

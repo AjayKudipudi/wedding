@@ -203,7 +203,7 @@ export default function Experience({ w, photos }: { w: Wedding; photos: string[]
     let id = 0;
     const arm = () => {
       window.clearTimeout(id);
-      if (!document.hidden) id = window.setTimeout(() => lightRef.current(), 4500);
+      if (!document.hidden) id = window.setTimeout(() => lightRef.current(), 5000);
     };
     arm();
     document.addEventListener("visibilitychange", arm);
