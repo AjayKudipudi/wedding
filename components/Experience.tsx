@@ -23,6 +23,18 @@ const noSubscribe = () => () => {};
 const readGuest = () =>
   (new URLSearchParams(window.location.search).get("to") ?? "").replace(/[<>]/g, "").trim().slice(0, 40);
 
+const mapSearch = (place: string) =>
+  `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${place}, Andhra Pradesh` })}`;
+
+function MapPin() {
+  return (
+    <svg className="map-pin" viewBox="0 0 16 20" aria-hidden="true" focusable="false">
+      <path d="M8 19 C4 13 1.5 10.5 1.5 7.2 A6.5 6.5 0 0 1 14.5 7.2 C14.5 10.5 12 13 8 19Z" />
+      <circle cx="8" cy="7.2" r="2.1" />
+    </svg>
+  );
+}
+
 function calendarUrl(w: Wedding) {
   const start = new Date(w.muhurtham);
   const end = new Date(start.getTime() + 3 * 3600_000);
@@ -373,6 +385,35 @@ export default function Experience({ w, photos }: { w: Wedding; photos: string[]
             <a className="link-btn" href={calendarUrl(w)} target="_blank" rel="noopener noreferrer">
               Add to my calendar
             </a>
+          </div>
+          <div className="travel">
+            <h3 className="travel-title">Coming by train or bus</h3>
+            <p className="travel-sub">The nearest railway stations and bus stands</p>
+            <div className="travel-cards">
+              {w.travel.map((t) => (
+                <div className="travel-card" key={t.home}>
+                  <p className="travel-home">{t.home}</p>
+                  <p className="travel-whose">{t.whose}</p>
+                  <ul className="travel-towns">
+                    {t.towns.map((town) => (
+                      <li key={town}>
+                        <span className="travel-town">{town}</span>
+                        <span className="travel-links">
+                          <a href={mapSearch(`${town} railway station`)} target="_blank" rel="noopener noreferrer">
+                            <MapPin />
+                            Railway station
+                          </a>
+                          <a href={mapSearch(`${town} bus stand`)} target="_blank" rel="noopener noreferrer">
+                            <MapPin />
+                            Bus stand
+                          </a>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
           <Kolam />
         </div>

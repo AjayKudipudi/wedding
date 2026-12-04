@@ -69,6 +69,13 @@ export const wedding = {
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Tulasi+Convention+Veeravasaram",
   },
 
+  // For guests coming by train or bus: each family's home town and the towns to travel to.
+  // Every town gets two map links on the site, one to its railway station and one to its bus stand.
+  travel: [
+    { home: "Penugonda", whose: "the groom's home", towns: ["Tanuku", "Palakollu"] },
+    { home: "Bhimavaram", whose: "the bride's home", towns: ["Bhimavaram"] },
+  ],
+
   // Where RSVPs are saved: the web-app URL of the Google Sheet script (see RSVP-SHEET.md).
   // While this is empty, the form falls back to opening WhatsApp instead.
   rsvpSheetUrl: "https://script.google.com/macros/s/AKfycbyzke8rq2O0tXsZKB5DLxIHPnRoQaM0gOOYPrIHa27RTtr_KBmmmxA-mSxEtPjSbrHiCg/exec",
